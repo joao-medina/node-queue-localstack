@@ -12,6 +12,8 @@
     "queue:setup": "tsx src/bin/setup.ts",
     "queue:list": "tsx src/bin/list-queues.ts",
     "queue:delete": "tsx src/bin/delete-queue.ts",
+    "producer": "tsx src/bin/producer.ts",
+    "worker": "tsx src/bin/worker.ts",
     "build": "tsc",
     "start": "node dist/bin/setup.js",
     "check": "tsc --noEmit"

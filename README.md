@@ -2,13 +2,14 @@
 
 A Node.js and TypeScript study project for learning AWS SQS concepts locally with LocalStack.
 
-The current phase focuses on SQS queue administration:
+The current phase focuses on basic SQS queue processing:
 
 * Start LocalStack locally.
 * Configure the AWS SDK v3 with fake credentials.
 * Create an SQS queue.
-* List available SQS queues.
-* Delete an SQS queue.
+* Send a `UserCreated` message with a producer.
+* Receive and process the message with a worker.
+* Delete the message only after successful processing.
 
 No AWS CLI login or real AWS account is required.
 
@@ -41,6 +42,22 @@ QUEUE_NAME=study-queue
 
 These are fake credentials used only by LocalStack.
 
+Optional worker variables:
+
+```env
+WORKER_MAX_MESSAGES=1
+WORKER_WAIT_TIME_SECONDS=5
+WORKER_VISIBILITY_TIMEOUT_SECONDS=30
+SIMULATE_FAILURE=false
+```
+
+Optional producer payload variables:
+
+```env
+USER_NAME=Ada Lovelace
+USER_EMAIL=ada@example.com
+```
+
 ## How To Run
 
 Install dependencies:
@@ -65,6 +82,18 @@ List queues:
 
 ```bash
 npm run queue:list
+```
+
+Send a message:
+
+```bash
+npm run producer
+```
+
+Receive and process messages:
+
+```bash
+npm run worker
 ```
 
 Delete the queue:
@@ -92,12 +121,22 @@ src/
 ├── adapters/
 │   └── infrastructure/
 │       └── sqs/
+│           ├── SqsMessageQueue.ts
 │           ├── SqsQueueAdmin.ts
 │           └── sqs-client.ts
+├── application/
+│   ├── ports/
+│   │   └── MessageQueuePort.ts
+│   └── useCases/
+│       ├── deleteMessage.ts
+│       ├── receiveMessages.ts
+│       └── sendMessage.ts
 ├── bin/
 │   ├── delete-queue.ts
 │   ├── list-queues.ts
-│   └── setup.ts
+│   ├── producer.ts
+│   ├── setup.ts
+│   └── worker.ts
 └── domain/
     └── entities/
         └── QueueMessage.ts
@@ -107,16 +146,18 @@ src/
 
 `src/bin/`
 
-Command-line entry points used by npm scripts. These files print output, handle process errors, and call infrastructure setup code.
+Command-line entry points used by npm scripts. These files print output, handle process errors, and compose use cases with infrastructure adapters.
 
 `src/adapters/infrastructure/sqs/`
 
-AWS SDK v3 integration with LocalStack. Queue administration code lives here because create/list/delete queue operations are infrastructure setup, not business rules.
+AWS SDK v3 integration with LocalStack.
+`SqsQueueAdmin` handles infrastructure setup such as create/list/delete queue.
+`SqsMessageQueue` implements the application message queue port using SQS.
+
+`src/application/`
+
+Application ports and use cases for runtime message operations. This layer depends on domain types and interfaces, not AWS SDK details.
 
 `src/domain/`
 
 Domain types that are independent from AWS SDK details. The message entity follows the expected project message shape.
-
-`src/application/`
-
-Not created yet. This layer should be added when the project has real business flows, such as sending domain events, consuming messages, idempotent processing, retries, and DLQ handling.
