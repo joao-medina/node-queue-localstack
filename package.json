@@ -24,6 +24,7 @@
     "typescript": "^6.0.3"
   },
   "dependencies": {
-    "@aws-sdk/client-sqs": "^3.1061.0"
+    "@aws-sdk/client-sqs": "^3.1061.0",
+    "dotenv": "^17.4.2"
   }
 }

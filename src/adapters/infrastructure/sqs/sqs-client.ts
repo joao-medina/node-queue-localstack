@@ -1,3 +1,5 @@
+import "dotenv/config";
+
 import { SQSClient } from "@aws-sdk/client-sqs";
 
 export type SqsConfig = {

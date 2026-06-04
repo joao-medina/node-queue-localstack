@@ -41,6 +41,7 @@ QUEUE_NAME=study-queue
 ```
 
 These are fake credentials used only by LocalStack.
+The npm scripts load `.env` automatically through `dotenv`.
 
 Optional worker variables:
 

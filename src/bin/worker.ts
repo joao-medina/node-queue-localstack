@@ -1,3 +1,5 @@
+import "dotenv/config";
+
 import { deleteMessage } from "../application/useCases/deleteMessage.js";
 import { receiveMessages } from "../application/useCases/receiveMessages.js";
 import {
@@ -28,6 +30,7 @@ async function main() {
     const { message, receiptHandle } = receivedMessage;
 
     console.log(`Message received: ${message.id} (${message.event})`);
+    console.log(message);
 
     try {
       await processMessage(message);

@@ -1,3 +1,5 @@
+import "dotenv/config";
+
 import { randomUUID } from "node:crypto";
 
 import { sendMessage } from "../application/useCases/sendMessage.js";
@@ -22,6 +24,7 @@ async function main() {
   };
 
   console.log(`Sending message "${message.id}" to queue "${config.queueName}"`);
+  console.log(message);
 
   const result = await sendMessage(messageQueue, message);
 
