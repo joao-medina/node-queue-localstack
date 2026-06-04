@@ -8,12 +8,12 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "tsx src/setup.ts",
-    "queue:setup": "tsx src/setup.ts",
-    "queue:list": "tsx src/list-queues.ts",
-    "queue:delete": "tsx src/delete-queue.ts",
+    "dev": "tsx src/bin/setup.ts",
+    "queue:setup": "tsx src/bin/setup.ts",
+    "queue:list": "tsx src/bin/list-queues.ts",
+    "queue:delete": "tsx src/bin/delete-queue.ts",
     "build": "tsc",
-    "start": "node dist/setup.js",
+    "start": "node dist/bin/setup.js",
     "check": "tsc --noEmit"
   },
   "devDependencies": {
