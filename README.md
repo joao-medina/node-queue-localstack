@@ -79,16 +79,23 @@ QUEUE_NAME=study-queue
 ## Create a Queue
 
 ```bash
-aws --endpoint-url=http://localhost:4566 sqs create-queue \
-  --queue-name study-queue \
-  --region us-east-1
+npm run queue:setup
 ```
 
 List queues:
 
 ```bash
-aws --endpoint-url=http://localhost:4566 sqs list-queues
+npm run queue:list
 ```
+
+Delete the queue:
+
+```bash
+npm run queue:delete
+```
+
+The queue setup uses the AWS SDK v3 with fake LocalStack credentials from `src/sqs-client.ts`.
+No AWS CLI login or real AWS account is required.
 
 ---
 
@@ -96,8 +103,9 @@ aws --endpoint-url=http://localhost:4566 sqs list-queues
 
 ```text
 src/
-├── producer.ts
-├── worker.ts
+├── delete-queue.ts
+├── list-queues.ts
+├── setup.ts
 └── sqs-client.ts
 ```
 
@@ -188,21 +196,25 @@ SNS
 ## Run
 
 ```bash
-npm run producer
+npm run queue:setup
 ```
 
 ```bash
-npm run worker
+npm run queue:list
+```
+
+```bash
+npm run queue:delete
 ```
 
 Expected flow:
 
 ```text
-Message Sent
+LocalStack Running
       ↓
-Message Received
+Queue Created
       ↓
-Message Processed
+Queue Listed
       ↓
-Message Deleted
+Queue Deleted
 ```
