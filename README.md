@@ -103,6 +103,12 @@ Delete the queue:
 npm run queue:delete
 ```
 
+Run the full queue E2E flow:
+
+```bash
+npm run queue:e2e
+```
+
 Stop LocalStack:
 
 ```bash
@@ -118,6 +124,9 @@ npm run check
 ## Folder Structure
 
 ```text
+scripts/
+└── queue.e2e.sh
+
 src/
 ├── adapters/
 │   └── infrastructure/
