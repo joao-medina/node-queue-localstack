@@ -1,70 +1,35 @@
-# SQS Study Project
+# SQS LocalStack Study Project
 
-A simple project for learning AWS SQS concepts locally using LocalStack.
+A Node.js and TypeScript study project for learning AWS SQS concepts locally with LocalStack.
 
-## Goals
+The current phase focuses on SQS queue administration:
 
-Learn:
+* Start LocalStack locally.
+* Configure the AWS SDK v3 with fake credentials.
+* Create an SQS queue.
+* List available SQS queues.
+* Delete an SQS queue.
 
-* SQS fundamentals
-* Producers and consumers
-* Visibility Timeout
-* Retries
-* Dead Letter Queues (DLQ)
-* SNS vs SQS
-* Event-driven architecture
-
----
+No AWS CLI login or real AWS account is required.
 
 ## Stack
 
 * Node.js
 * TypeScript
-* LocalStack
-* Docker
 * AWS SDK v3
-
----
-
-## Architecture
-
-```text
-Producer
-   ↓
-SQS Queue
-   ↓
-Consumer
-```
-
-Future:
-
-```text
-Producer
-   ↓
-SNS Topic
-   ↓
- ├── SQS Email
- ├── SQS Billing
- └── SQS Analytics
-```
-
----
-
-## Running LocalStack
-
-```bash
-docker compose up -d
-```
-
-Stop:
-
-```bash
-docker compose down
-```
-
----
+* Docker
+* Docker Compose
+* LocalStack
 
 ## Environment Variables
+
+Create a local `.env` from the default values if needed:
+
+```bash
+cp .env.default .env
+```
+
+Expected values:
 
 ```env
 AWS_REGION=us-east-1
@@ -74,9 +39,23 @@ AWS_ENDPOINT=http://localhost:4566
 QUEUE_NAME=study-queue
 ```
 
----
+These are fake credentials used only by LocalStack.
 
-## Create a Queue
+## How To Run
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Start LocalStack:
+
+```bash
+docker compose up -d
+```
+
+Create the queue:
 
 ```bash
 npm run queue:setup
@@ -94,127 +73,50 @@ Delete the queue:
 npm run queue:delete
 ```
 
-The queue setup uses the AWS SDK v3 with fake LocalStack credentials from `src/sqs-client.ts`.
-No AWS CLI login or real AWS account is required.
+Stop LocalStack:
 
----
+```bash
+docker compose down
+```
 
-## Project Structure
+Run the TypeScript check:
+
+```bash
+npm run check
+```
+
+## Folder Structure
 
 ```text
 src/
-├── delete-queue.ts
-├── list-queues.ts
-├── setup.ts
-└── sqs-client.ts
+├── adapters/
+│   └── infrastructure/
+│       └── sqs/
+│           ├── SqsQueueAdmin.ts
+│           └── sqs-client.ts
+├── bin/
+│   ├── delete-queue.ts
+│   ├── list-queues.ts
+│   └── setup.ts
+└── domain/
+    └── entities/
+        └── QueueMessage.ts
 ```
 
----
+### Responsibilities
 
-## Key Concepts
+`src/bin/`
 
-### Visibility Timeout
+Command-line entry points used by npm scripts. These files print output, handle process errors, and call infrastructure setup code.
 
-When a message is received, it becomes temporarily invisible.
+`src/adapters/infrastructure/sqs/`
 
-If processing succeeds:
+AWS SDK v3 integration with LocalStack. Queue administration code lives here because create/list/delete queue operations are infrastructure setup, not business rules.
 
-```text
-Receive → Process → Delete
-```
+`src/domain/`
 
-If processing fails:
+Domain types that are independent from AWS SDK details. The message entity follows the expected project message shape.
 
-```text
-Receive → Error → Message Returns To Queue
-```
+`src/application/`
 
----
-
-### Dead Letter Queue (DLQ)
-
-Messages that fail multiple times are moved to a separate queue for investigation.
-
-```text
-Main Queue
-    ↓
-Too Many Failures
-    ↓
-DLQ
-```
-
----
-
-### SQS vs SNS
-
-**SQS**
-
-One message → One consumer
-
-```text
-Producer → SQS → Consumer
-```
-
-**SNS**
-
-One message → Multiple subscribers
-
-```text
-Producer → SNS
-             ├── Service A
-             ├── Service B
-             └── Service C
-```
-
-**SNS + SQS**
-
-```text
-Producer
-   ↓
-SNS
-   ↓
- ├── SQS A
- ├── SQS B
- └── SQS C
-```
-
----
-
-## Learning Roadmap
-
-1. Create queues
-2. Send messages
-3. Consume messages
-4. Understand Visibility Timeout
-5. Implement retries
-6. Configure DLQ
-7. Add SNS
-8. Build SNS + SQS fan-out
-
----
-
-## Run
-
-```bash
-npm run queue:setup
-```
-
-```bash
-npm run queue:list
-```
-
-```bash
-npm run queue:delete
-```
-
-Expected flow:
-
-```text
-LocalStack Running
-      ↓
-Queue Created
-      ↓
-Queue Listed
-      ↓
-Queue Deleted
-```
+Not created yet. This layer should be added when the project has real business flows, such as sending domain events, consuming messages, idempotent processing, retries, and DLQ handling.
